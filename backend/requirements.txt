@@ -1,0 +1,49 @@
+# Core
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+python-multipart==0.0.20
+pydantic==2.10.4
+pydantic-settings==2.7.1
+
+# Database
+sqlalchemy[asyncio]==2.0.36
+asyncpg==0.30.0
+psycopg2-binary==2.9.12
+alembic==1.14.1
+greenlet==3.1.1
+
+# Auth
+python-jose[cryptography]==3.3.0
+passlib[bcrypt]==1.7.4
+bcrypt==4.2.1
+
+# Background Tasks
+celery==5.4.0
+redis==5.2.1
+
+# AI / ML
+openai==1.59.3
+sentence-transformers==3.3.1
+faiss-cpu==1.9.0.post1
+faster-whisper==1.1.0
+
+# Document Processing
+python-docx==1.1.2
+python-pptx==1.0.2
+PyPDF2==3.0.1
+reportlab==4.2.5
+
+# RAG / Text Processing
+langchain==0.3.14
+langchain-openai==0.3.0
+langchain-community==0.3.14
+tiktoken==0.8.0
+
+# Utilities
+slowapi==0.1.9
+httpx==0.28.1
+python-dotenv==1.0.1
+aiofiles==24.1.0
+
+email-validator
+edge-tts==7.2.8

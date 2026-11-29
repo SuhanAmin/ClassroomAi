@@ -15,6 +15,7 @@ import {
 } from '../../api/classes';
 import { getLectures, createLecture } from '../../api/lectures';
 import { getDocuments, uploadDocument } from '../../api/documents';
+import { startLiveSession, getActiveLiveSession } from '../../api/live';
 import { 
   Users, 
   BookOpen, 
@@ -36,7 +37,9 @@ import {
   Trash2,
   Shield,
   AlertCircle,
-  Zap
+  Zap,
+  Video,
+  Radio
 } from 'lucide-react';
 import './lecturer.css';
 
@@ -57,11 +60,17 @@ const ClassDetail = () => {
   const [copied, setCopied] = useState(false);
   const [refreshingInvite, setRefreshingInvite] = useState(false);
 
-  // New Lecture Form Modal
+  // New Lecture Form Modal (Offline Mode)
   const [isLectureModalOpen, setIsLectureModalOpen] = useState(false);
   const [lectureTitle, setLectureTitle] = useState('');
   const [lectureDesc, setLectureDesc] = useState('');
   const [creatingLecture, setCreatingLecture] = useState(false);
+
+  // Live Session Modal (Online Mode)
+  const [activeLiveSession, setActiveLiveSession] = useState(null);
+  const [isLiveModalOpen, setIsLiveModalOpen] = useState(false);
+  const [liveTitle, setLiveTitle] = useState('');
+  const [startingLive, setStartingLive] = useState(false);
 
   // Document Upload States
   const [uploadingDoc, setUploadingDoc] = useState(false);
@@ -102,6 +111,14 @@ const ClassDetail = () => {
       const analyticsData = await getAnalytics(classId);
       setAnalytics(analyticsData);
 
+      // Load active live session
+      try {
+        const liveData = await getActiveLiveSession(classId);
+        setActiveLiveSession(liveData);
+      } catch (e) {
+        console.warn('Active live session check failed:', e);
+      }
+
       // Load voice clone status
       try {
         const cloneData = await getVoiceCloneStatus(classId);
@@ -119,6 +136,29 @@ const ClassDetail = () => {
   useEffect(() => {
     loadAllData();
   }, [classId]);
+
+  const handleStartLive = async (e) => {
+    e.preventDefault();
+    if (!liveTitle.trim()) return;
+
+    try {
+      setStartingLive(true);
+      const data = await startLiveSession(classId, liveTitle.trim());
+      setIsLiveModalOpen(false);
+      navigate(`/live/${data.session_id}`, {
+        state: {
+          token: data.token,
+          url: data.url,
+          roomName: data.room_name,
+        },
+      });
+    } catch (err) {
+      console.error('Failed to start live session:', err);
+      alert('Could not start live class: ' + (err.response?.data?.detail || err.message));
+    } finally {
+      setStartingLive(false);
+    }
+  };
 
   const handleCopyInvite = () => {
     if (classroom?.invite_code) {
@@ -307,12 +347,66 @@ const ClassDetail = () => {
       <div className="tab-viewport">
         {activeTab === 'lectures' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            {/* Active Live Session Alert Banner */}
+            {activeLiveSession && (
+              <div 
+                className="glass-panel" 
+                style={{ 
+                  padding: '1.25rem 1.5rem', 
+                  display: 'flex', 
+                  justifyContent: 'space-between', 
+                  alignItems: 'center',
+                  background: 'rgba(239, 68, 68, 0.1)',
+                  border: '1px solid rgba(239, 68, 68, 0.3)',
+                  borderRadius: '12px'
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                  <div style={{ width: 10, height: 10, borderRadius: '50%', background: '#ef4444', animation: 'pulse 1.5s infinite' }} />
+                  <div>
+                    <h4 style={{ margin: 0, color: '#f87171' }}>Live Class In Progress</h4>
+                    <p style={{ margin: '0.2rem 0 0 0', fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
+                      "{activeLiveSession.title}" is currently active.
+                    </p>
+                  </div>
+                </div>
+                <button 
+                  className="btn" 
+                  onClick={() => navigate(`/live/${activeLiveSession.id}`)}
+                  style={{ background: '#ef4444', color: '#fff', fontWeight: 600 }}
+                >
+                  <Video size={16} />
+                  <span>Resume Live Class</span>
+                </button>
+              </div>
+            )}
+
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
               <h3>Class Lectures</h3>
-              <button className="btn btn-primary" onClick={() => setIsLectureModalOpen(true)}>
-                <Plus size={16} />
-                <span>New Lecture Session</span>
-              </button>
+              
+              <div style={{ display: 'flex', gap: '0.75rem' }}>
+                <button 
+                  className="btn" 
+                  onClick={() => setIsLiveModalOpen(true)}
+                  style={{ 
+                    background: 'linear-gradient(135deg, #ef4444, #f97316)', 
+                    color: '#fff',
+                    fontWeight: 600,
+                    boxShadow: '0 4px 14px rgba(239, 68, 68, 0.35)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '0.5rem'
+                  }}
+                >
+                  <Radio size={16} />
+                  <span>Go Live (Online Mode)</span>
+                </button>
+
+                <button className="btn btn-secondary" onClick={() => setIsLectureModalOpen(true)}>
+                  <Plus size={16} />
+                  <span>Record Offline</span>
+                </button>
+              </div>
             </div>
 
             {lectures.length === 0 ? (
@@ -905,6 +999,62 @@ const ClassDetail = () => {
                   style={{ flex: 1 }}
                 >
                   {creatingLecture ? 'Creating...' : 'Start Session'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+      {/* Go Live Modal */}
+      {isLiveModalOpen && (
+        <div className="modal-overlay">
+          <div className="modal-content glass-panel">
+            <button className="modal-close" onClick={() => setIsLiveModalOpen(false)}>
+              <X size={20} />
+            </button>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem' }}>
+              <Radio size={20} style={{ color: '#ef4444' }} />
+              <h3 className="modal-title" style={{ margin: 0 }}>Start Live Online Class</h3>
+            </div>
+            <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '1.25rem' }}>
+              Launch an interactive WebRTC video conference. When you end the session, your lecture is automatically converted to AI notes and indexed for student Q&A.
+            </p>
+
+            <form onSubmit={handleStartLive}>
+              <div className="form-group">
+                <label className="form-label" htmlFor="liveTitle">Live Class Title</label>
+                <input 
+                  id="liveTitle"
+                  type="text" 
+                  className="form-input" 
+                  placeholder="e.g. Live Q&A and Deep Learning Architectures" 
+                  value={liveTitle}
+                  onChange={(e) => setLiveTitle(e.target.value)}
+                  required
+                />
+              </div>
+
+              <div style={{ display: 'flex', gap: '1rem', marginTop: '1.5rem' }}>
+                <button 
+                  type="button" 
+                  className="btn btn-secondary" 
+                  onClick={() => setIsLiveModalOpen(false)}
+                  style={{ flex: 1 }}
+                >
+                  Cancel
+                </button>
+                <button 
+                  type="submit" 
+                  className="btn" 
+                  disabled={startingLive}
+                  style={{ 
+                    flex: 1, 
+                    background: 'linear-gradient(135deg, #ef4444, #f97316)', 
+                    color: '#fff',
+                    fontWeight: 600
+                  }}
+                >
+                  {startingLive ? 'Starting...' : 'Launch Live Class'}
                 </button>
               </div>
             </form>

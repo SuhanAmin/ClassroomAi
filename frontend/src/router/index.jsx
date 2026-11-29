@@ -10,6 +10,7 @@ import StudentClassView from '../pages/student/ClassView';
 import LecturerLectureView from '../pages/lecturer/LectureView';
 import StudentLectureView from '../pages/student/LectureView';
 import ChatPage from '../pages/student/ChatPage';
+import LiveRoom from '../pages/live/LiveRoom';
 
 const router = createBrowserRouter([
   {
@@ -71,6 +72,14 @@ const router = createBrowserRouter([
         element: (
           <ProtectedRoute>
             <ChatPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'live/:sessionId',
+        element: (
+          <ProtectedRoute>
+            <LiveRoom />
           </ProtectedRoute>
         ),
       },

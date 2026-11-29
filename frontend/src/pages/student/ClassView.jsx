@@ -3,7 +3,8 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { getClassById } from '../../api/classes';
 import { getLectures } from '../../api/lectures';
 import { getDocuments, getDownloadUrl } from '../../api/documents';
-import { BookOpen, FileText, MessageSquare, Sparkles, Calendar, ChevronRight, Download } from 'lucide-react';
+import { getActiveLiveSession } from '../../api/live';
+import { BookOpen, FileText, MessageSquare, Sparkles, Calendar, ChevronRight, Download, Radio, Video } from 'lucide-react';
 import './student.css';
 
 const ClassView = () => {
@@ -13,8 +14,18 @@ const ClassView = () => {
   const [classroom, setClassroom] = useState(null);
   const [lectures, setLectures] = useState([]);
   const [documents, setDocuments] = useState([]);
+  const [activeLiveSession, setActiveLiveSession] = useState(null);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('lectures');
+
+  const checkLiveSession = async () => {
+    try {
+      const live = await getActiveLiveSession(classId);
+      setActiveLiveSession(live);
+    } catch (e) {
+      // ignore
+    }
+  };
 
   useEffect(() => {
     const loadClassData = async () => {
@@ -28,6 +39,8 @@ const ClassView = () => {
 
         const docsData = await getDocuments(classId);
         setDocuments(docsData);
+
+        await checkLiveSession();
       } catch (err) {
         console.error(err);
       } finally {
@@ -36,6 +49,10 @@ const ClassView = () => {
     };
 
     loadClassData();
+
+    // Check periodically for live classes
+    const interval = setInterval(checkLiveSession, 15000);
+    return () => clearInterval(interval);
   }, [classId]);
 
   if (loading) {
@@ -65,6 +82,75 @@ const ClassView = () => {
           <span>Ask Class AI</span>
         </button>
       </div>
+
+      {/* Active Live Class Banner for Students */}
+      {activeLiveSession && (
+        <div 
+          className="glass-panel animate-fade-in" 
+          style={{ 
+            padding: '1.25rem 1.75rem', 
+            display: 'flex', 
+            justifyContent: 'space-between', 
+            alignItems: 'center', 
+            flexWrap: 'wrap',
+            gap: '1rem',
+            background: 'linear-gradient(135deg, rgba(239, 68, 68, 0.15), rgba(249, 115, 22, 0.1))',
+            border: '1px solid rgba(239, 68, 68, 0.4)',
+            borderRadius: '14px',
+            boxShadow: '0 8px 24px rgba(239, 68, 68, 0.15)'
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+            <div style={{ 
+              display: 'flex', 
+              alignItems: 'center', 
+              justifyContent: 'center', 
+              width: 44, 
+              height: 44, 
+              borderRadius: '50%', 
+              background: 'rgba(239, 68, 68, 0.2)',
+              color: '#ef4444' 
+            }}>
+              <Radio size={24} className="animate-pulse" />
+            </div>
+            <div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                <span style={{ 
+                  display: 'inline-block', 
+                  width: 8, 
+                  height: 8, 
+                  borderRadius: '50%', 
+                  background: '#ef4444' 
+                }} />
+                <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#ef4444', letterSpacing: '0.05em', textTransform: 'uppercase' }}>
+                  Live Class in Progress
+                </span>
+              </div>
+              <h3 style={{ margin: '0.25rem 0 0', fontSize: '1.2rem', fontWeight: 600 }}>
+                {activeLiveSession.title}
+              </h3>
+            </div>
+          </div>
+
+          <button 
+            className="btn" 
+            onClick={() => navigate(`/live/${activeLiveSession.id}`)}
+            style={{ 
+              background: 'linear-gradient(135deg, #ef4444, #f97316)', 
+              color: '#fff', 
+              fontWeight: 600,
+              display: 'flex',
+              alignItems: 'center',
+              gap: '0.5rem',
+              boxShadow: '0 4px 14px rgba(239, 68, 68, 0.4)',
+              padding: '0.75rem 1.5rem'
+            }}
+          >
+            <Video size={18} />
+            <span>Join Live Class</span>
+          </button>
+        </div>
+      )}
 
       {/* Tabs */}
       <div style={{ display: 'flex', borderBottom: '1px solid var(--border-color)', gap: '1.5rem' }}>

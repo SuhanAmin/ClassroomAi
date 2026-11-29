@@ -96,6 +96,9 @@ backend/scratch_test_*.py
 *.swo
 *~
 
+# Third-party server binaries and downloads
+livekit/
+
 # Operating system files
 .DS_Store
 Thumbs.db

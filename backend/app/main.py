@@ -43,6 +43,7 @@ def create_app() -> FastAPI:
     from app.api.routes.documents import router as documents_router
     from app.api.routes.chat import router as chat_router
     from app.api.routes.analytics import router as analytics_router
+    from app.api.routes.live import router as live_router
 
     app.include_router(auth_router, prefix=settings.API_PREFIX)
     app.include_router(classes_router, prefix=settings.API_PREFIX)
@@ -51,6 +52,7 @@ def create_app() -> FastAPI:
     app.include_router(documents_router, prefix=settings.API_PREFIX)
     app.include_router(chat_router, prefix=settings.API_PREFIX)
     app.include_router(analytics_router, prefix=settings.API_PREFIX)
+    app.include_router(live_router, prefix=settings.API_PREFIX)
 
     @app.get("/")
     async def root():

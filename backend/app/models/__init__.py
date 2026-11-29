@@ -4,6 +4,7 @@ from app.models.lecture import Lecture, Transcript, LectureStatus
 from app.models.note import Note
 from app.models.document import Document, EmbeddingMetadata, ProcessingStatus
 from app.models.chat import ChatSession, ChatMessage, MessageRole
+from app.models.live_session import LiveSession, LiveSessionStatus
 
 __all__ = [
     "User", "UserRole",
@@ -12,4 +13,6 @@ __all__ = [
     "Note",
     "Document", "EmbeddingMetadata", "ProcessingStatus",
     "ChatSession", "ChatMessage", "MessageRole",
+    "LiveSession", "LiveSessionStatus",
 ]
+

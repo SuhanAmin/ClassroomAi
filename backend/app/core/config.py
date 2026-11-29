@@ -55,6 +55,11 @@ class Settings(BaseSettings):
     VECTOR_STORE_TYPE: str = "faiss"
     VECTOR_STORE_PATH: str = "./storage/vectors"
 
+    # LiveKit (Video Conferencing)
+    LIVEKIT_API_KEY: str = ""
+    LIVEKIT_API_SECRET: str = ""
+    LIVEKIT_URL: str = "ws://localhost:7880"
+
     # CORS
     CORS_ORIGINS: str = "http://localhost:5173"
 

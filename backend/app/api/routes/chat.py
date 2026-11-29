@@ -129,8 +129,13 @@ async def send_message(
         voice_profile = classroom.voice_profile if classroom else DEFAULT_LECTURER_VOICE
 
         await synthesize_text_to_voice(ai_content, voice_profile, audio_path, class_id=str(session.class_id))
+        # Remove 0-byte files from failed synthesis so the /audio endpoint retries
+        if os.path.exists(audio_path) and os.path.getsize(audio_path) == 0:
+            os.remove(audio_path)
     except Exception as e:
         logger.error(f"Failed to pre-synthesize audio: {e}")
+        if os.path.exists(audio_path) and os.path.getsize(audio_path) == 0:
+            os.remove(audio_path)
 
     return response_data
 
@@ -229,8 +234,12 @@ async def send_voice_message(
         voice_profile = classroom.voice_profile if classroom else DEFAULT_LECTURER_VOICE
 
         await synthesize_text_to_voice(ai_content, voice_profile, audio_path, class_id=str(session.class_id))
+        if os.path.exists(audio_path) and os.path.getsize(audio_path) == 0:
+            os.remove(audio_path)
     except Exception as e:
         logger.error(f"Failed to pre-synthesize audio: {e}")
+        if os.path.exists(audio_path) and os.path.getsize(audio_path) == 0:
+            os.remove(audio_path)
 
     return VoiceMessageResponse(
         user_message=user_response_data,
@@ -255,7 +264,10 @@ async def get_message_audio(
     os.makedirs(audio_dir, exist_ok=True)
     audio_path = os.path.join(audio_dir, f"{message_id}.mp3")
 
-    # 3. If audio doesn't exist, synthesize it on-the-fly
+    # 3. If audio doesn't exist (or is empty from a prior failed synthesis), synthesize it
+    if os.path.exists(audio_path) and os.path.getsize(audio_path) == 0:
+        os.remove(audio_path)  # Remove empty leftover so we retry synthesis
+
     if not os.path.exists(audio_path):
         # Get class voice profile
         session_repo = ChatSessionRepository(db)

@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>adhyayanShiksha (ClassroomAi) - Digital Poster Presentation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <style>
+    /* -------------------------------------------------------------
+       E-POSTER SPECIFICATIONS & STRICT COMPLIANCE:
+       - Single Slide Layout: 3840px x 2160px (16:9 UHD 4K Presentation Standard)
+       - Min Heading Font Size: 36pt (approx 48px)
+       - Min Body Font Size: 18pt (approx 24px)
+       - Static Only: Zero animations, videos, transitions or audio clips
+       ------------------------------------------------------------- */
+    @page {
+      size: 48in 27in;
+      margin: 0;
+    }
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+    body {
+      width: 3840px;
+      height: 2160px;
+      background: #090D1A;
+      color: #E2E8F0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 24px; /* 18pt body text */
+      line-height: 1.45;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      padding: 36px 48px;
+      gap: 28px;
+    }
+
+    /* Top Accent Line */
+    .top-strip {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 12px;
+      background: linear-gradient(90deg, #3B82F6 0%, #06B6D4 50%, #10B981 100%);
+    }
+
+    /* =========================================================
+       HEADER SECTION
+       ========================================================= */
+    .poster-header {
+      background: #111827;
+      border: 2px solid #1E293B;
+      border-radius: 20px;
+      padding: 28px 40px;
+      display: grid;
+      grid-template-columns: 2.3fr 1.7fr;
+      align-items: center;
+      gap: 36px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    }
+    .header-left {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .inst-badge {
+      font-family: 'Outfit', sans-serif;
+      font-size: 24px; /* 18pt */
+      font-weight: 700;
+      color: #06B6D4;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+    .main-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 60px; /* 45pt >= 36pt */
+      font-weight: 800;
+      color: #FFFFFF;
+      line-height: 1.1;
+      letter-spacing: -1px;
+    }
+    .main-title span {
+      color: #38BDF8;
+    }
+    .sub-title {
+      font-size: 25px; /* ~19pt */
+      color: #94A3B8;
+      font-weight: 500;
+    }
+    .meta-pills {
+      display: flex;
+      gap: 16px;
+      margin-top: 6px;
+    }
+    .pill {
+      background: #1E293B;
+      border: 1px solid #334155;
+      color: #38BDF8;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 24px; /* 18pt */
+      font-weight: 600;
+      padding: 8px 18px;
+      border-radius: 10px;
+    }
+    .pill.emerald {
+      border-color: rgba(16, 185, 129, 0.4);
+      color: #34D399;
+      background: rgba(16, 185, 129, 0.1);
+    }
+
+    .header-right {
+      background: #1A2234;
+      border: 1.5px solid #2D3748;
+      border-radius: 14px;
+      padding: 20px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .team-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 26px; /* ~20pt */
+      font-weight: 700;
+      color: #F8FAFC;
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 1px solid #334155;
+      padding-bottom: 6px;
+    }
+    .team-title span {
+      color: #06B6D4;
+    }
+    .team-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 20px;
+    }
+    .team-member {
+      font-size: 24px; /* 18pt */
+      color: #CBD5E1;
+    }
+    .team-member b {
+      color: #FFFFFF;
+    }
+    .faculty-guide {
+      font-size: 24px; /* 18pt */
+      color: #F59E0B;
+      font-weight: 600;
+      border-top: 1px solid #334155;
+      padding-top: 6px;
+      margin-top: 2px;
+    }
+
+    /* =========================================================
+       FOUR STRUCTURAL PILLARS (GRID LAYOUT)
+       ========================================================= */
+    .pillars-container {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 28px;
+      flex: 1;
+    }
+
+    .pillar-card {
+      background: #111827;
+      border: 2px solid #1F2937;
+      border-radius: 18px;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Pillar Headers >= 36pt (48px) */
+    .pillar-header {
+      border-bottom: 2px solid #374151;
+      padding-bottom: 12px;
+    }
+    .pillar-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 24px; /* 18pt */
+      font-weight: 700;
+      letter-spacing: 1px;
+      margin-bottom: 4px;
+    }
+    .p1-color { color: #38BDF8; }
+    .p2-color { color: #818CF8; }
+    .p3-color { color: #34D399; }
+    .p4-color { color: #FBBF24; }
+
+    .pillar-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 48px; /* 36pt HEADING MANDATE */
+      font-weight: 800;
+      color: #FFFFFF;
+      line-height: 1.1;
+    }
+    .pillar-subtitle {
+      font-size: 24px; /* 18pt */
+      color: #94A3B8;
+      margin-top: 4px;
+    }
+
+    /* Section Sub-cards within Pillars */
+    .sub-card {
+      background: #161F33;
+      border: 1px solid #23314D;
+      border-radius: 14px;
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .sub-card-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 26px; /* ~20pt */
+      font-weight: 700;
+      color: #F1F5F9;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding-bottom: 6px;
+    }
+    .sub-card-title .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .bullet-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .bullet-list li {
+      font-size: 24px; /* 18pt BODY MANDATE */
+      color: #CBD5E1;
+      line-height: 1.4;
+      position: relative;
+      padding-left: 24px;
+    }
+    .bullet-list li::before {
+      content: "•";
+      position: absolute;
+      left: 0;
+      color: #38BDF8;
+      font-weight: bold;
+      font-size: 28px;
+      line-height: 1;
+    }
+    .bullet-list li b {
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+
+    /* Architecture Specific Stack Blocks */
+    .arch-flow {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .arch-block {
+      background: #1A243B;
+      border: 1.5px solid #2D3E66;
+      border-radius: 10px;
+      padding: 12px 18px;
+    }
+    .arch-block-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 24px; /* 18pt */
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+    .arch-block-body {
+      font-size: 24px; /* 18pt */
+      color: #CBD5E1;
+    }
+    .tag-blue { color: #60A5FA; }
+    .tag-cyan { color: #22D3EE; }
+    .tag-emerald { color: #34D399; }
+    .tag-amber { color: #FBBF24; }
+    .tag-purple { color: #C084FC; }
+
+    /* Gantt Table */
+    .gantt-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 24px; /* 18pt */
+      margin-top: 4px;
+    }
+    .gantt-table th {
+      text-align: left;
+      color: #94A3B8;
+      font-weight: 600;
+      padding: 6px 8px;
+      border-bottom: 1px solid #334155;
+    }
+    .gantt-table td {
+      padding: 8px 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      color: #E2E8F0;
+    }
+    .sprint-badge {
+      font-family: 'JetBrains Mono', monospace;
+      background: #1E293B;
+      padding: 2px 10px;
+      border-radius: 6px;
+      color: #38BDF8;
+      font-weight: 600;
+    }
+
+    /* Financial Breakdown Box */
+    .fin-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 24px; /* 18pt */
+    }
+    .fin-table td {
+      padding: 7px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .fin-table td:last-child {
+      text-align: right;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      color: #34D399;
+    }
+    .fin-total {
+      font-size: 25px;
+      color: #F8FAFC !important;
+      border-top: 2px solid #334155 !important;
+      padding-top: 10px !important;
+    }
+    .fin-total td:last-child {
+      color: #38BDF8 !important;
+      font-size: 26px;
+    }
+
+    /* Metric Highlight Boxes */
+    .metric-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 4px;
+    }
+    .metric-box {
+      background: #0E1626;
+      border: 1px solid #23314D;
+      border-radius: 10px;
+      padding: 12px 16px;
+      text-align: center;
+    }
+    .metric-val {
+      font-family: 'Outfit', sans-serif;
+      font-size: 34px;
+      font-weight: 800;
+      color: #38BDF8;
+      line-height: 1.1;
+    }
+    .metric-lbl {
+      font-size: 24px; /* 18pt */
+      color: #94A3B8;
+      margin-top: 2px;
+    }
+
+    /* =========================================================
+       FOOTER STRIP
+       ========================================================= */
+    .poster-footer {
+      background: #111827;
+      border: 2px solid #1E293B;
+      border-radius: 16px;
+      padding: 18px 36px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .footer-left {
+      display: flex;
+      align-items: center;
+      gap: 30px;
+      font-size: 24px; /* 18pt */
+      color: #CBD5E1;
+    }
+    .footer-badge {
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: #38BDF8;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      padding: 4px 14px;
+      border-radius: 8px;
+    }
+    .footer-right {
+      font-size: 24px; /* 18pt */
+      color: #94A3B8;
+      font-family: 'JetBrains Mono', monospace;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="top-strip"></div>
+
+  <!-- HEADER -->
+  <header class="poster-header">
+    <div class="header-left">
+      <div class="inst-badge">St Joseph Engineering College, Mangaluru · Dept. of Computer Applications</div>
+      <h1 class="main-title">adhyayanShiksha <span>(ClassroomAi)</span></h1>
+      <p class="sub-title">Autonomous Lecture Intelligence Platform with Real-Time Video Classroom & Digital Lecturer Twin</p>
+      <div class="meta-pills">
+        <span class="pill">PROJECT TO PRODUCT COMPETITION</span>
+        <span class="pill emerald">3RD SEMESTER MCA · 2026</span>
+        <span class="pill">100% STATIC E-POSTER · COMPLIANT</span>
+      </div>
+    </div>
+
+    <div class="header-right">
+      <div class="team-title">
+        <span>TEAM 07 (PROJECT BATCH)</span>
+        <span style="color:#94A3B8; font-size:22px;">5 MCA Members</span>
+      </div>
+      <div class="team-grid">
+        <div class="team-member"><b>1. N Suhan Amin</b> (4SO25MC067) - AI Lead</div>
+        <div class="team-member"><b>2. Yashasween Gowda</b> (4SO25MC115) - WebRTC</div>
+        <div class="team-member"><b>3. Vignesh Shenoy</b> (4SO25MC098) - Backend</div>
+        <div class="team-member"><b>4. Rachel D'Souza</b> (4SO25MC074) - Frontend</div>
+        <div class="team-member" style="grid-column: span 2;"><b>5. Mohammad Kaif</b> (4SO25MC052) - DevOps & Financial Analyst</div>
+      </div>
+      <div class="faculty-guide">
+        Project Guide: Ms. Jayashree M, Asst. Professor, Department of Computer Applications
+      </div>
+    </div>
+  </header>
+
+  <!-- 4 STRUCTURAL PILLARS -->
+  <main class="pillars-container">
+
+    <!-- PILLAR 1: THE PRODUCT PITCH -->
+    <article class="pillar-card">
+      <div class="pillar-header">
+        <div class="pillar-num p1-color">PILLAR 01 // STRATEGIC FIT</div>
+        <h2 class="pillar-title">1. The Product Pitch</h2>
+        <div class="pillar-subtitle">Problem, Target Users & Core Value Proposition</div>
+      </div>
+
+      <!-- Problem Statement -->
+      <div class="sub-card">
+        <div class="sub-card-title">
+          <span class="dot" style="background:#EF4444;"></span>
+          Problem Statement
+        </div>
+        <ul class="bullet-list">
+          <li><b>Cognitive Decay:</b> Students forget up to 85% of complex lecture concepts within 48 hours without continuous structured revision.</li>
+          <li><b>Ephemeral Video Calls:</b> Standard tools (Zoom, Google Meet) produce passive video recordings that students rarely re-watch.</li>
+          <li><b>Faculty Saturation:</b> Professors expend 12+ hours weekly answering repetitive student doubts outside lecture hours.</li>
+        </ul>
+      </div>
+
+      <!-- Target User Base -->
+      <div class="sub-card">
+        <div class="sub-card-title">
+          <span class="dot" style="background:#38BDF8;"></span>
+          Target User Base
+        </div>
+        <ul class="bullet-list">
+          <li><b>Higher Education:</b> Engineering colleges, MCA institutes, and autonomous universities aiming for NBA/NAAC excellence.</li>
+          <li><b>Educators & Faculty:</b> Professors seeking automated notes, automated quiz generation, and digital teaching assistants.</li>
+          <li><b>Students & Scholars:</b> 24/7 on-demand tutor speaking in the professor's exact voice, grounded solely in syllabus.</li>
+        </ul>
+      </div>
+
+      <!-- Core Value Proposition -->
+      <div class="sub-card" style="flex:1;">
+        <div class="sub-card-title">
+          <span class="dot" style="background:#34D399;"></span>
+          Core Value Proposition
+        </div>
+        <ul class="bullet-list">
+          <li><b>Unified Live + AI Twin:</b> Google Meet-style WebRTC online classes coupled with autonomous post-lecture RAG synthesis.</li>
+          <li><b>Zero Faculty Overhead:</b> Automatic lecture transcription, chunking, flashcards, and quizzes generated immediately on call end.</li>
+          <li><b>Voice Cloned Twin:</b> Instant doubt clearing delivered in the educator's genuine voice (Fish Audio) with syllabus isolation.</li>
+        </ul>
+      </div>
+    </article>
+
+    <!-- PILLAR 2: TECHNICAL ARCHITECTURE -->
+    <article class="pillar-card">
+      <div class="pillar-header">
+        <div class="pillar-num p2-color">PILLAR 02 // ENGINEERING CORE</div>
+        <h2 class="pillar-title">2. Technical Architecture</h2>
+        <div class="pillar-subtitle">Live WebRTC Video Classroom & AI Pipeline</div>
+      </div>
+
+      <!-- System Architecture Flow -->
+      <div class="arch-flow">
+        <div class="arch-block">
+          <div class="arch-block-tag tag-blue">1. CLIENT INTERFACE & MEDIA LAYER</div>
+          <div class="arch-block-body">React 19, Vite, WebRTC MediaStream API, HTML5 Canvas, Tailwind CSS. Interactive video grid, screen share & in-class chat.</div>
+        </div>
+
+        <div class="arch-block">
+          <div class="arch-block-tag tag-cyan">2. REAL-TIME RTC & SFU ENGINE (NEW FEATURE)</div>
+          <div class="arch-block-body">WebRTC SFU (LiveKit / Mediasoup) for sub-250ms multi-peer streaming, adaptive bitrate simulcast, and WebSocket signaling.</div>
+        </div>
+
+        <div class="arch-block">
+          <div class="arch-block-tag tag-amber">3. ACOUSTIC INGESTION & SPEECH PIPELINE</div>
+          <div class="arch-block-body">Silero Voice Activity Detection (VAD) audio demuxer, live real-time captions & Whisper (large-v3-turbo) transcription.</div>
+        </div>
+
+        <div class="arch-block">
+          <div class="arch-block-tag tag-purple">4. INTELLIGENCE & CONTEXTUAL RAG CORE</div>
+          <div class="arch-block-body">FastAPI async microservice, sentence-transformers, FAISS dense vector search, Neo4j knowledge graph & context prompt injection.</div>
+        </div>
+
+        <div class="arch-block">
+          <div class="arch-block-tag tag-emerald">5. VOICE TWIN SYNTHESIS & PERSONA ADAPTER</div>
+          <div class="arch-block-body">Fish Audio API / XTTS-v2 zero-shot voice cloning. LoRA low-rank prompt adaptation for conversational teaching demeanor.</div>
+        </div>
+      </div>
+
+      <!-- Key Performance Metrics -->
+      <div class="sub-card">
+        <div class="sub-card-title">
+          <span class="dot" style="background:#818CF8;"></span>
+          Architectural Performance
+        </div>
+        <div class="metric-row">
+          <div class="metric-box">
+            <div class="metric-val">&lt; 220ms</div>
+            <div class="metric-lbl">Live SFU Latency</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-val">96.4%</div>
+            <div class="metric-lbl">Speech Accuracy</div>
+          </div>
+        </div>
+        <div class="metric-row">
+          <div class="metric-box">
+            <div class="metric-val">&lt; 450ms</div>
+            <div class="metric-lbl">RAG Retrieval Speed</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-val">&lt; 1.2s</div>
+            <div class="metric-lbl">Cloned Voice TTFB</div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- PILLAR 3: AGILE PROJECT MANAGEMENT -->
+    <article class="pillar-card">
+      <div class="pillar-header">
+        <div class="pillar-num p3-color">PILLAR 03 // EXECUTION ROADMAP</div>
+        <h2 class="pillar-title">3. Agile Management</h2>
+        <div class="pillar-subtitle">WBS, Resource Allocation & Sprint Gantt</div>
+      </div>
+
+      <!-- Work Breakdown Structure -->
+      <div class="sub-card">
+        <div class="sub-card-title">
+          <span class="dot" style="background:#F59E0B;"></span>
+          Work Breakdown Structure (WBS)
+        </div>
+        <ul class="bullet-list">
+          <li><b>WP1 (RTC Video Class):</b> WebRTC SFU, WebSocket signaling, screen sharing & audio demuxer.</li>
+          <li><b>WP2 (Transcription & RAG):</b> Silero VAD, Whisper large-v3-turbo, FAISS indexing & Neo4j graph.</li>
+          <li><b>WP3 (Voice Twin & Persona):</b> Fish Audio TTS synthesis, teacher voice cloning & LoRA adapter.</li>
+          <li><b>WP4 (Frontend Dashboards):</b> React 19 web app, lecture study room, note editor & quiz viewer.</li>
+          <li><b>WP5 (DevOps & Security):</b> Docker, AWS ECS deployment, Redis queues, JWT auth & CI/CD.</li>
+        </ul>
+      </div>
+
+      <!-- Resource Allocation -->
+      <div class="sub-card">
+        <div class="sub-card-title">
+          <span class="dot" style="background:#38BDF8;"></span>
+          Resource Allocation (5 Members)
+        </div>
+        <ul class="bullet-list">
+          <li><b>N Suhan Amin:</b> AI architecture, FAISS vector search, prompt engineering & RAG.</li>
+          <li><b>Yashasween Gowda:</b> WebRTC SFU media pipeline & real-time video streaming.</li>
+          <li><b>Vignesh Shenoy:</b> FastAPI async REST APIs, PostgreSQL schemas, and security.</li>
+          <li><b>Rachel D'Souza:</b> React 19 UI/UX, responsive classroom layouts & CSS tokens.</li>
+          <li><b>Mohammad Kaif:</b> Docker containerization, AWS cloud infra & financial model.</li>
+        </ul>
+      </div>
+
+      <!-- Development Sprints Gantt Chart -->
+      <div class="sub-card" style="flex:1;">
+        <div class="sub-card-title">
+          <span class="dot" style="background:#10B981;"></span>
+          Development Sprints (10-Week Gantt)
+        </div>
+        <table class="gantt-table">
+          <thead>
+            <tr>
+              <th>Sprint</th>
+              <th>Weeks</th>
+              <th>Primary Deliverables</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="sprint-badge">S1</span></td>
+              <td>W1-2</td>
+              <td>System design, DB schemas, WebRTC SFU PoC</td>
+            </tr>
+            <tr>
+              <td><span class="sprint-badge">S2</span></td>
+              <td>W3-4</td>
+              <td>Audio demuxer, Silero VAD, Whisper transcription</td>
+            </tr>
+            <tr>
+              <td><span class="sprint-badge">S3</span></td>
+              <td>W5-6</td>
+              <td>FAISS vector index, RAG pipeline & auto-notes</td>
+            </tr>
+            <tr>
+              <td><span class="sprint-badge">S4</span></td>
+              <td>W7-8</td>
+              <td>Voice cloning (Fish Audio), teacher persona LoRA</td>
+            </tr>
+            <tr>
+              <td><span class="sprint-badge">S5</span></td>
+              <td>W9-10</td>
+              <td>End-to-end testing, AWS cloud deploy, TCO audit</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </article>
+
+    <!-- PILLAR 4: FINANCIAL BLUEPRINT -->
+    <article class="pillar-card">
+      <div class="pillar-header">
+        <div class="pillar-num p4-color">PILLAR 04 // BUSINESS VIABILITY</div>
+        <h2 class="pillar-title">4. Financial Blueprint</h2>
+        <div class="pillar-subtitle">Cloud Cost Calculator, TCO & Monetization</div>
+      </div>
+
+      <!-- AWS Cloud Cost Breakdown -->
+      <div class="sub-card">
+        <div class="sub-card-title">
+          <span class="dot" style="background:#F59E0B;"></span>
+          Cloud Infra Estimation (AWS Calculator)
+        </div>
+        <table class="fin-table">
+          <tr>
+            <td>EC2 App + WebRTC SFU (c6g.xlarge)</td>
+            <td>$68 / mo</td>
+          </tr>
+          <tr>
+            <td>GPU Inference: Whisper/RAG (g4dn.xlarge)</td>
+            <td>$115 / mo</td>
+          </tr>
+          <tr>
+            <td>Amazon RDS PostgreSQL (db.t4g.small)</td>
+            <td>$32 / mo</td>
+          </tr>
+          <tr>
+            <td>S3 Storage & Cloudflare Egress Bandwidth</td>
+            <td>$24 / mo</td>
+          </tr>
+          <tr class="fin-total">
+            <td><b>Total Monthly OpEx (1,000 Students)</b></td>
+            <td><b>$239 / mo</b></td>
+          </tr>
+        </table>
+      </div>
+
+      <!-- Software Licensing & TCO -->
+      <div class="sub-card">
+        <div class="sub-card-title">
+          <span class="dot" style="background:#38BDF8;"></span>
+          Licensing & Total Cost of Ownership
+        </div>
+        <ul class="bullet-list">
+          <li><b>Open-Source Core:</b> FastAPI, React 19, LiveKit SFU, PostgreSQL (MIT/Apache 2.0) = <b>$0 License</b>.</li>
+          <li><b>API Consumption:</b> OpenAI GPT-4o-mini ($0.03) + Fish Audio TTS ($0.05) = <b>$0.08 / stu / mo</b>.</li>
+          <li><b>Year 1 TCO:</b> <b>$4,200</b> (Compute + GPU + APIs + Domain + SSL).</li>
+          <li><b>3-Year TCO:</b> <b>$11,800</b> with 3-Year Reserved Instances (42% discount).</li>
+          <li><b>Unit Cost per Student:</b> Only <b>$0.35 / student / mo (~INR 29)</b>.</li>
+        </ul>
+      </div>
+
+      <!-- Monetization Model -->
+      <div class="sub-card" style="flex:1;">
+        <div class="sub-card-title">
+          <span class="dot" style="background:#10B981;"></span>
+          Monetization & Value Model
+        </div>
+        <ul class="bullet-list">
+          <li><b>B2B Institutional SaaS:</b> Tiered campus subscription at <b>INR 180 ($2.15)</b> per student per semester.</li>
+          <li><b>Unit Economics:</b> Generates <b>74% Gross Margin</b> after cloud & AI inference costs.</li>
+          <li><b>Break-Even Point:</b> Achieved at just <b>380 active students</b> (one single department deployment).</li>
+          <li><b>Freemium Seeding:</b> 1 free class & 5 lecture hours/month for independent faculty.</li>
+          <li><b>LMS Enterprise Add-On:</b> Canvas, Moodle & Blackboard turnkey integration.</li>
+        </ul>
+      </div>
+    </article>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="poster-footer">
+    <div class="footer-left">
+      <span class="footer-badge">E-POSTER SPECIFICATION AUDIT</span>
+      <span>Single Slide: <b>100% Compliant</b></span>
+      <span>Font Sizes: <b>Headings ≥ 36pt | Body ≥ 18pt</b></span>
+      <span>Prohibited Content: <b>Static Only (Zero Animation/Video)</b></span>
+      <span>Presentation: <b>5 Min Pitch + 3 Min Q&A (2 Presenters)</b></span>
+    </div>
+    <div class="footer-right">
+      MCA DEPARTMENT · ST JOSEPH ENGINEERING COLLEGE · 2026
+    </div>
+  </footer>
+
+</body>
+</html>

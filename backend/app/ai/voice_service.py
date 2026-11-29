@@ -40,6 +40,14 @@ import httpx
 from typing import Optional
 from app.core.config import settings
 
+try:
+    import ormsgpack
+except ImportError:
+    try:
+        import msgpack as ormsgpack
+    except ImportError:
+        ormsgpack = None
+
 logger = logging.getLogger(__name__)
 
 # ─── Fish Audio API Configuration ───────────────────────────────────────────
@@ -266,17 +274,21 @@ def get_voice_clone_status(class_id: str, db_voice_id: Optional[str] = None) -> 
     fish_audio_ok = _is_fish_audio_available()
     fish_model_id = profile.get("fish_audio_model_id")
 
+    has_sample = clone_path is not None
+    cloning_available = bool((fish_model_id or has_sample) and fish_audio_ok)
+    is_active = bool(cloning_available and profile.get("voice_cloning_enabled", True))
+
     status = {
-        "has_voice_sample": clone_path is not None,
+        "has_voice_sample": has_sample,
         "sample_path": clone_path,
         "fish_audio_available": fish_audio_ok,
         "chatterbox_available": fish_audio_ok,  # Backward compatibility key for frontend UI
         "fish_audio_model_id": fish_model_id,
-        "voice_cloning_active": bool(fish_model_id and fish_audio_ok and profile.get("voice_cloning_enabled", True)),
+        "voice_cloning_active": is_active,
         "voice_cloning_enabled": profile.get("voice_cloning_enabled", True),
-        "current_mode": "cloned" if (fish_model_id and fish_audio_ok and profile.get("voice_cloning_enabled", True)) else "edge_tts",
+        "current_mode": "cloned" if is_active else "edge_tts",
         "edge_tts_voice": profile.get("voice_id", db_voice_id or DEFAULT_LECTURER_VOICE),
-        "engine": "fish_audio" if (fish_model_id and fish_audio_ok) else "edge_tts",
+        "engine": "fish_audio" if is_active else "edge_tts",
     }
 
     if clone_path:
@@ -404,7 +416,7 @@ def preprocess_for_natural_speech(text: str) -> str:
 
 async def _synthesize_with_fish_audio(
     text: str,
-    fish_model_id: str,
+    fish_model_id: Optional[str],
     output_path: str,
     reference_audio_path: Optional[str] = None,
 ) -> bool:
@@ -412,7 +424,7 @@ async def _synthesize_with_fish_audio(
     Synthesize text using Fish Audio API with a cloned voice model.
     
     If fish_model_id is provided, uses the persistent cloned voice.
-    If only reference_audio_path is provided, uses instant cloning.
+    If only reference_audio_path is provided, uses instant cloning via MessagePack.
     
     Returns True on success.
     """
@@ -432,37 +444,48 @@ async def _synthesize_with_fish_audio(
         async with httpx.AsyncClient(timeout=120.0) as client:
             headers = {
                 "Authorization": f"Bearer {FISH_AUDIO_API_KEY}",
-                "Content-Type": "application/json",
                 "model": FISH_AUDIO_MODEL,
             }
 
-            payload = {
-                "text": clean_text,
-                "format": "mp3",
-            }
-
-            # Use persistent model if available
             if fish_model_id:
-                payload["reference_id"] = fish_model_id
-            elif reference_audio_path:
-                # Instant clone — send reference audio inline
-                # For instant cloning, we use multipart form
-                headers.pop("Content-Type", None)
+                # 1. Use persistent model ID
+                headers["Content-Type"] = "application/json"
+                payload = {
+                    "text": clean_text,
+                    "format": "mp3",
+                    "reference_id": fish_model_id,
+                }
+                response = await client.post(
+                    f"{FISH_AUDIO_BASE_URL}/v1/tts",
+                    headers=headers,
+                    json=payload,
+                )
+            elif reference_audio_path and os.path.exists(reference_audio_path) and ormsgpack:
+                # 2. Instant zero-shot voice cloning via MessagePack
+                headers["Content-Type"] = "application/msgpack"
                 with open(reference_audio_path, "rb") as ref_file:
                     ref_data = ref_file.read()
 
-                # Use msgpack-based request for inline reference
-                # Fall back to reference_id approach since we should have
-                # created a persistent model already
-                logger.warning("No Fish Audio model ID — instant cloning not ideal. "
-                              "Falling back to Edge TTS.")
+                payload = {
+                    "text": clean_text,
+                    "references": [
+                        {
+                            "audio": ref_data,
+                            "text": "",
+                        }
+                    ],
+                    "format": "mp3",
+                    "latency": "balanced",
+                }
+                packed = ormsgpack.packb(payload)
+                response = await client.post(
+                    f"{FISH_AUDIO_BASE_URL}/v1/tts",
+                    headers=headers,
+                    content=packed,
+                )
+            else:
+                logger.warning("No Fish Audio model ID and no valid reference audio path")
                 return False
-
-            response = await client.post(
-                f"{FISH_AUDIO_BASE_URL}/v1/tts",
-                headers=headers,
-                json=payload,
-            )
 
             if response.status_code == 200:
                 # Save the audio stream to file
@@ -557,12 +580,16 @@ async def synthesize_text_to_voice(
         # ─── Try Voice Cloning First ────────────────────────────────
         voice_cloning_enabled = profile.get("voice_cloning_enabled", True)
         if class_id and voice_cloning_enabled and _is_fish_audio_available():
-            # Ensure we have a Fish Audio model (lazy upload)
-            fish_model_id = await ensure_fish_audio_model(class_id)
+            clone_path = get_voice_clone_path(class_id)
+            fish_model_id = profile.get("fish_audio_model_id")
 
-            if fish_model_id:
-                logger.info(f"Attempting Fish Audio voice cloning for class {class_id}")
-                clone_path = get_voice_clone_path(class_id)
+            # Try to get or create a model if not set yet
+            if not fish_model_id and clone_path:
+                fish_model_id = await ensure_fish_audio_model(class_id)
+
+            # Synthesize if we have either a model ID or a reference sample
+            if fish_model_id or clone_path:
+                logger.info(f"Attempting Fish Audio voice cloning for class {class_id} (model={fish_model_id or 'instant'})")
                 success = await _synthesize_with_fish_audio(
                     text, fish_model_id, output_path,
                     reference_audio_path=clone_path,

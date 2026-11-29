@@ -112,7 +112,7 @@ const ChatPage = () => {
     }
   };
 
-  const playMessageAudio = (messageId, audioUrl) => {
+  const playMessageAudio = async (messageId, audioUrl) => {
     const player = audioRef.current;
 
     // If clicking same playing audio, pause it
@@ -123,19 +123,46 @@ const ChatPage = () => {
     }
 
     try {
+      // Stop any currently playing audio first and wait for it to settle
+      if (!player.paused) {
+        player.pause();
+      }
+      player.currentTime = 0;
+
       // Resolve correct full path using Vite env variables
       const rawApiUrl = import.meta.env.VITE_API_URL || 'http://localhost:8000/api';
       const baseApiUrl = rawApiUrl.endsWith('/api') ? rawApiUrl.slice(0, -4) : rawApiUrl;
       const fullAudioUrl = `${baseApiUrl}${audioUrl}`;
 
-      player.src = fullAudioUrl;
+      // Append a cache-busting token to force fresh fetch (avoids stale 0-byte cache)
+      const token = localStorage.getItem('access_token');
+      const separator = fullAudioUrl.includes('?') ? '&' : '?';
+      const authenticatedUrl = token
+        ? `${fullAudioUrl}${separator}token=${encodeURIComponent(token)}`
+        : fullAudioUrl;
+
+      player.src = authenticatedUrl;
       setPlayingMessageId(messageId);
-      player.play().catch(err => {
-        console.error("Audio playback failed:", err);
-        setPlayingMessageId(null);
+
+      // Wait for enough data to be loaded before playing
+      await new Promise((resolve, reject) => {
+        const onCanPlay = () => { cleanup(); resolve(); };
+        const onError = () => { cleanup(); reject(player.error || new Error('Audio load failed')); };
+        const cleanup = () => {
+          player.removeEventListener('canplaythrough', onCanPlay);
+          player.removeEventListener('error', onError);
+        };
+        player.addEventListener('canplaythrough', onCanPlay, { once: true });
+        player.addEventListener('error', onError, { once: true });
+        player.load();
       });
+
+      await player.play();
     } catch (err) {
-      console.error("Failed to play audio:", err);
+      // Ignore AbortError — it just means playback was interrupted intentionally
+      if (err.name !== 'AbortError') {
+        console.error("Audio playback failed:", err);
+      }
       setPlayingMessageId(null);
     }
   };
